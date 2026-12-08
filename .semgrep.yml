@@ -1,0 +1,51 @@
+rules:
+  - id: java-jdbc-concatenated-sql
+    languages: [java]
+    severity: ERROR
+    message: Use parâmetros SQL e evite concatenar valores em consultas JDBC.
+    pattern-either:
+      - pattern: $JDBC.execute($SQL + $VALUE, ...)
+      - pattern: $JDBC.query($SQL + $VALUE, ...)
+      - pattern: $JDBC.queryForObject($SQL + $VALUE, ...)
+      - pattern: $JDBC.queryForList($SQL + $VALUE, ...)
+      - pattern: $JDBC.update($SQL + $VALUE, ...)
+  - id: spring-security-open-all
+    languages: [java]
+    severity: ERROR
+    message: Restrinja a autorização às rotas explicitamente públicas.
+    pattern: $AUTH.anyRequest().permitAll()
+  - id: spring-security-disabled-csrf
+    languages: [java]
+    severity: ERROR
+    message: Preserve a proteção CSRF para aplicações com sessão.
+    pattern-either:
+      - pattern: $HTTP.csrf(AbstractHttpConfigurer::disable)
+      - pattern: $HTTP.csrf($CSRF -> $CSRF.disable())
+  - id: java-security-dangerous-file-source
+    languages: [java]
+    severity: ERROR
+    message: Valide o caminho sob um diretório autorizado antes de usar entrada HTTP para acessar arquivos.
+    mode: taint
+    pattern-sources:
+      - pattern: $REQUEST.getParameter(...)
+    pattern-sinks:
+      - pattern: new FileInputStream(...)
+      - pattern: Files.readAllBytes(...)
+      - pattern: Files.newInputStream(...)
+  - id: java-print-stack-trace
+    languages: [java]
+    severity: ERROR
+    message: Trate a exceção sem expor stack trace diretamente na saída.
+    pattern: $ERROR.printStackTrace()
+  - id: java-hardcoded-db-password
+    languages: [java]
+    severity: ERROR
+    message: Obtenha credenciais de configuração segura.
+    pattern-either:
+      - pattern: DriverManager.getConnection($URL, $USER, "...")
+      - pattern: $DS.setPassword("...")
+  - id: spring-disable-hostname-verification
+    languages: [java]
+    severity: ERROR
+    message: Preserve a verificação de identidade do servidor TLS.
+    pattern: $CLIENT.setHostnameVerifier(($HOST, $SESSION) -> true)

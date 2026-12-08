@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "docflow-credentials"
+description = "Segredo de infraestrutura do DocFlow"
+regex = '''(?mi)^[\t ]*(?:export[\t ]+)?(?:CONTEXT7_API_KEY|DOCFLOW_DB_(?:ADMIN|MIGRATION|RUNTIME)_PASSWORD|MINIO_ROOT_PASSWORD|ZITADEL_MASTERKEY)[\t ]*[:=][\t ]*["']?([a-z0-9_+/=.!@#%&*-]{12,})'''
+secretGroup = 1
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^ci-placeholder-(?:admin|migration|runtime)$''']

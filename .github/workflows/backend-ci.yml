@@ -1,0 +1,111 @@
+name: Back-end CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Actionlint e validação da infraestrutura
+        shell: bash
+        env:
+          DOCFLOW_DB_ADMIN_PASSWORD: ci-placeholder-admin
+          DOCFLOW_DB_MIGRATION_PASSWORD: ci-placeholder-migration
+          DOCFLOW_DB_RUNTIME_PASSWORD: ci-placeholder-runtime
+        run: |
+          tools_dir=$(mktemp -d)
+          curl --fail --silent --show-error --location \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$tools_dir/actionlint.tar.gz"
+          printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 \
+            "$tools_dir/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$tools_dir/actionlint.tar.gz" -C "$tools_dir" actionlint
+          "$tools_dir/actionlint"
+          docker version
+          docker compose version
+          bash .github/ci/validate.sh
+
+  source_security:
+    name: Source security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Gitleaks
+        shell: bash
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git --redact=100 \
+            --log-opts=--all --config /src/.gitleaks.toml /src
+      - name: Semgrep
+        shell: bash
+        run: |
+          docker run --rm --network none -v "$PWD:/src:ro" -w /src \
+            semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 semgrep scan --metrics=off --disable-version-check \
+            --config .semgrep.yml --no-git-ignore --error --quiet --json backend .github > "$RUNNER_TEMP/semgrep.json" \
+            || { jq -r '.results[]? | [.check_id, .path, .start.line] | @tsv' "$RUNNER_TEMP/semgrep.json"; exit 1; }
+  build:
+    name: Build, test and coverage
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Compilar, testar, empacotar e gerar SBOM
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon check bootJar cyclonedxDirectBom
+      - name: Trivy do SBOM de runtime
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD/build/reports/cyclonedx-direct:/reports:ro" \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 sbom --no-progress --severity HIGH,CRITICAL --exit-code 1 /reports/bom.json
+      - name: Relatórios do build
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: backend-reports
+          retention-days: 3
+          path: |
+            backend/build/reports/jacoco/
+            backend/build/reports/tests/
+            backend/build/reports/cyclonedx-direct/
+
+  container:
+    name: Container image
+    needs: [validate, source_security, build]
+    uses: ./.github/workflows/container-ci.yml

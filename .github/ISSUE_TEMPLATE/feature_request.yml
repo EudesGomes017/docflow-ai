@@ -1,0 +1,13 @@
+name: Sugerir funcionalidade
+description: Descreva um objetivo que o produto pode atender.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Problema e resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite e impacto de segurança

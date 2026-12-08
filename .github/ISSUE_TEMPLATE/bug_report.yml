@@ -1,0 +1,16 @@
+name: Relatar defeito
+description: Registre um problema funcional.
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Comportamento atual e esperado
+      description: Use exemplos sintéticos e remova credenciais e informações de clientes.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Ambiente e passos para reproduzir
+    validations:
+      required: true

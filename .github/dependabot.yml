@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      spring:
+        patterns: ['org.springframework*']
+      gradle-plugins:
+        patterns: ['com.google.cloud.tools.jib*', 'org.cyclonedx.bom*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: docker-compose
+    directory: /backend/infra
+    schedule:
+      interval: weekly
