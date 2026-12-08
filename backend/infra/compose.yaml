@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.2-pg17-bookworm
+    networks: [docflow-network]
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: docflow_admin
+      POSTGRES_PASSWORD: ${DOCFLOW_DB_ADMIN_PASSWORD:?Defina DOCFLOW_DB_ADMIN_PASSWORD}
+      DOCFLOW_DB_MIGRATION_PASSWORD: ${DOCFLOW_DB_MIGRATION_PASSWORD:?Defina DOCFLOW_DB_MIGRATION_PASSWORD}
+      DOCFLOW_DB_RUNTIME_PASSWORD: ${DOCFLOW_DB_RUNTIME_PASSWORD:?Defina DOCFLOW_DB_RUNTIME_PASSWORD}
+    ports:
+      - "127.0.0.1:${DOCFLOW_DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/10-docflow-bootstrap.sh:/docker-entrypoint-initdb.d/10-docflow-bootstrap.sh:ro
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=25
+    mem_limit: 512m
+    shm_size: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+  backend:
+    profiles: [backend]
+    networks: [docflow-network]
+    image: docflow-backend:${DOCFLOW_BACKEND_TAG:-0.1.0-SNAPSHOT}
+    pull_policy: never
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_ADDRESS: 0.0.0.0
+      DOCFLOW_DB_URL: jdbc:postgresql://postgres:5432/app_db?connectTimeout=5&socketTimeout=15
+      DOCFLOW_DB_MIGRATION_PASSWORD: ${DOCFLOW_DB_MIGRATION_PASSWORD:?Defina DOCFLOW_DB_MIGRATION_PASSWORD}
+      DOCFLOW_DB_RUNTIME_PASSWORD: ${DOCFLOW_DB_RUNTIME_PASSWORD:?Defina DOCFLOW_DB_RUNTIME_PASSWORD}
+    ports:
+      - "127.0.0.1:${DOCFLOW_BACKEND_PORT:-8080}:8080"
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r protocol status reason <&3
+          [[ "$$protocol" == HTTP/* && "$$status" == 200 ]]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+
+networks:
+  docflow-network:
+    driver: bridge
+
+volumes:
+  postgres-data:

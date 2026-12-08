@@ -1,0 +1,15 @@
+management:
+  server:
+    port: 8081
+    address: 127.0.0.1
+
+spring:
+  datasource:
+    hikari:
+      data-source-properties:
+        sslmode: verify-full
+
+logging:
+  structured:
+    format:
+      console: ecs

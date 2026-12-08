@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-application-schema
+      author: docflow
+      changes:
+        - sql:
+            sql: CREATE SCHEMA app AUTHORIZATION docflow_migrator
+        - sql:
+            sql: GRANT USAGE ON SCHEMA app TO docflow_runtime
+      rollback:
+        - sql:
+            sql: DROP SCHEMA app RESTRICT

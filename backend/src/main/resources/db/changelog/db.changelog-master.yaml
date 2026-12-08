@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-application-schema.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-vector-extension.yaml
+      relativeToChangelogFile: true

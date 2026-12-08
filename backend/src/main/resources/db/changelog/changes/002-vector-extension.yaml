@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-vector-extension
+      author: docflow
+      preConditions:
+        - onFail: HALT
+        - onFailMessage: A extensão vector deve estar no schema extensions.
+        - sqlCheck:
+            expectedResult: "0"
+            sql: >-
+              SELECT count(*) FROM pg_catalog.pg_extension e
+              JOIN pg_catalog.pg_namespace n ON n.oid = e.extnamespace
+              WHERE e.extname = 'vector' AND n.nspname <> 'extensions'
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions
