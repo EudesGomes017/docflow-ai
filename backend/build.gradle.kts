@@ -2,7 +2,7 @@ plugins {
     java
     jacoco
     id("org.cyclonedx.bom") version "3.6.1"
-    id("org.springframework.boot") version "4.0.2"
+    id("org.springframework.boot") version "4.2.0"
     id("com.google.cloud.tools.jib") version "3.5.5"
 }
 
@@ -21,7 +21,7 @@ repositories {
 
 dependencies {
     implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
-    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.0.2"))
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-security")
