@@ -3,9 +3,11 @@
 Comece pelo [inventário do repositório](project-structure.md), depois consulte o estado arquitetural e os guias de execução e testes. O código e as configurações são a referência para o que existe. Os relatórios locais registram resultados históricos, enquanto as especificações dos módulos futuros representam planejamento.
 
 - [Arquitetura atual e componentes planejados](architecture/current-state.md)
+- [Catálogo de padrões e princípios de design](architecture/design-patterns.md)
 - [ADR 0001 · Orquestração da documentação com Codex](adr/0001-codex-documentation-agent.md)
 - [Operação dos agentes de desenvolvimento](ai/documentation-agents.md)
 - [Casos e critérios de avaliação do agente](ai/agent-evals/documentation-agent.md)
+- [Casos de avaliação da skill de design](ai/agent-evals/software-design-patterns.md)
 - [DOC-001 · Empacotamento Java com Google Jib](implementation/google-jib.md)
 - [Back-end, banco e execução local](../backend/README.md)
 - [Back-end · build, arquitetura e configuração](backend/runtime.md)

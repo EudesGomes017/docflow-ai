@@ -13,6 +13,8 @@ flowchart LR
 
 ## Uso
 
+Antes de alterar código ou arquitetura, o orquestrador aplica a [skill de design](../../.agents/skills/software-design-patterns/SKILL.md). Após validar a alteração, inclui decisões, alternativas e evidências pertinentes no handoff existente. O documentation_agent confere a origem e os participantes dos padrões e atualiza o [catálogo](../architecture/design-patterns.md) com links para o registro pertinente. Use os [casos de avaliação de design](agent-evals/software-design-patterns.md) para verificar esse fluxo sob demanda.
+
 Abra o Codex na raiz do monorepo em uma sessão que carregue as configurações locais do projeto e solicite o resultado desejado. O orquestrador seleciona e aciona automaticamente os especialistas disponíveis conforme suas responsabilidades. Após validar uma implementação relevante, ele delega a documentação ao `documentation_agent` com a skill `technical-documentation` e um handoff que inclui o destino autorizado.
 
 Para testes, depuração ou necessidades específicas, você pode pedir explicitamente o papel e a skill. Se o papel estiver indisponível, o orquestrador aplica a skill diretamente e informa o fallback. Para diagnosticar a indisponibilidade, confira a descoberta do papel e as permissões do projeto em uma nova sessão.

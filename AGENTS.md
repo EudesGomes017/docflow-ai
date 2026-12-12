@@ -237,6 +237,8 @@ Antes de alterar arquivos:
 4. Identifique divergências e riscos.
 5. Prepare um plano técnico objetivo.
 
+Em alterações relevantes de código ou arquitetura, revisões e refatorações, acione automaticamente a [skill software-design-patterns](.agents/skills/software-design-patterns/SKILL.md). Antes de editar, avalie princípios, padrões e oportunidades de refatoração no escopo, consulte o Refactoring Guru quando GoF ou refatoração forem pertinentes e justifique a abordagem pelo problema real. Na documentação e na resposta final, explique os padrões comprovados na seção **Design Patterns e decisões de engenharia** ou indique por que a análise de padrões de código é inaplicável.
+
 Durante a implementação:
 
 - Implementar código real, sem simular funcionalidades inexistentes.
@@ -324,4 +326,4 @@ Evite concorrência no mesmo arquivo e atualize documentos existentes para mudan
 
 ### Definition of Done
 
-Conclua uma implementação relevante depois de confirmar o requisito e as fronteiras arquiteturais, executar as verificações obrigatórias, registrar os resultados reais e avaliar os controles de segurança. Atualize a documentação técnica e os diagramas aplicáveis, registre decisões e limitações e confira a revisão final pelo orquestrador. Marque entregas bloqueadas como parciais ou pendentes.
+Conclua uma implementação relevante depois de confirmar o requisito e as fronteiras arquiteturais, revisar as decisões de design, executar as verificações obrigatórias, registrar os resultados reais e avaliar os controles de segurança. Atualize a documentação técnica e os diagramas aplicáveis, registre decisões e limitações e confira a revisão final pelo orquestrador. Marque entregas bloqueadas como parciais ou pendentes.

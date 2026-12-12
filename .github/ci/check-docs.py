@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 INDEX = DOCS / "README.md"
-SKILL = ROOT / ".agents/skills/technical-documentation"
+SKILLS = ROOT / ".agents/skills"
 LINK = re.compile(r"\[[^\]\n]*\]\(([^)\n]+)\)")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 ADR_STATUS = {"Proposed", "Accepted", "Deprecated", "Superseded"}
@@ -66,7 +66,7 @@ def validate_adr(path, lines):
 def main():
     if not INDEX.is_file():
         raise SystemExit("docs/README.md ausente")
-    paths = sorted(set(DOCS.rglob("*.md")) | set(SKILL.rglob("*.md")) | {ROOT / "README.md", ROOT / "AGENTS.md"})
+    paths = sorted(set(DOCS.rglob("*.md")) | set(SKILLS.rglob("*.md")) | {ROOT / "README.md", ROOT / "AGENTS.md"})
     errors = []
     index_links = set()
     for path in paths:
