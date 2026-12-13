@@ -1,0 +1,36 @@
+entryPoints:
+  web:
+    address: ":8081"
+    forwardedHeaders:
+      insecure: false
+    transport:
+      respondingTimeouts:
+        readTimeout: 60s
+        idleTimeout: 90s
+  health:
+    address: "127.0.0.1:8082"
+
+ping:
+  entryPoint: health
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+log:
+  level: INFO
+accessLog:
+  format: json
+  fields:
+    defaultMode: drop
+    names:
+      StartUTC: keep
+      Duration: keep
+      DownstreamStatus: keep
+      OriginStatus: keep
+      RouterName: keep
+    headers:
+      defaultMode: drop
+    queryParameters:
+      defaultMode: drop

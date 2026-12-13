@@ -1,6 +1,6 @@
 # DocFlow AI · Back-end
 
-Fundação do monólito modular em Java 25, Spring Boot 4.0.2 e Spring Modulith 2.0.2. O build usa Gradle 9.9.3 com Kotlin DSL e valida a distribuição do Wrapper por SHA-256.
+Fundação do monólito modular em Java 25, Spring Boot 4.2.0 e Spring Modulith 2.2.0. O build usa Gradle 9.9.3 com Kotlin DSL e valida a distribuição do Wrapper por SHA-256.
 
 Os workflows, os checks de segurança e os comandos do JaCoCo e SBOM estão no [guia de CI/CD](../docs/devops/ci-cd.md).
 
@@ -95,7 +95,7 @@ Invoke-RestMethod http://127.0.0.1:8080/actuator/health/readiness
 docker compose -f infra/compose.yaml --env-file infra/.env --profile backend stop
 ```
 
-O serviço usa Eclipse Temurin 25 JRE sobre Ubuntu Noble, fixado por digest, com UID/GID `10001:10001`, JVM em UTC e heap máximo de 384 MiB. O Compose limita o contêiner a 768 MiB, remove capabilities, impede elevação de privilégios e monta o sistema de arquivos somente leitura, com `/tmp` em memória. O healthcheck usa um GET de readiness e aguarda o PostgreSQL saudável antes de iniciar o back-end.
+O serviço usa Eclipse Temurin 25 JRE sobre Red Hat UBI 10 Minimal, fixado por digest, com UID/GID `10001:10001`, JVM em UTC e heap máximo de 384 MiB. O Compose limita o contêiner a 768 MiB, remove capabilities, impede elevação de privilégios e monta o sistema de arquivos somente leitura, com `/tmp` em memória. O healthcheck usa um GET de readiness e aguarda o PostgreSQL saudável antes de iniciar o back-end.
 
 As senhas locais são injetadas na execução pelo Compose. Proteja o `infra/.env` e o acesso ao daemon Docker, pois operadores do daemon podem inspecionar variáveis do contêiner. Em um ambiente gerenciado, injete segredos pelo serviço de execução. A base fixada torna a origem reproduzível. Revise periodicamente o digest e faça análise de vulnerabilidades da base e da imagem final antes de publicar. [OWASP Docker Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
 
@@ -149,6 +149,8 @@ Use no segundo comando o nome efetivo retornado na listagem. O Compose remove a 
 Adicione os segmentos conforme os serviços forem implementados. Conecte os serviços apenas às redes que precisarem alcançar. Reserve `internal: true` para segmentos que possam operar sem conectividade externa e preserve o acesso externo necessário aos fluxos OIDC e a outras integrações.
 
 ## Perfis e exposição HTTP
+
+Para acessar o back-end em `http://app.localhost:8081`, use o profile opcional `proxy` com os dois arquivos Compose. O [guia do Traefik](../docs/implementation/traefik.md) descreve a execução em loopback e os comandos de verificação.
 
 | Perfil | Comportamento |
 | --- | --- |

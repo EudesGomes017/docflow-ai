@@ -31,3 +31,7 @@ flowchart LR
 ## Escopo da análise
 
 A análise foi estática e consultou o código, testes existentes e registros vinculados. Nenhum teste Java foi executado nesta tarefa. O Context7 retornou a documentação da série 7.0 ao consultar a versão 7.0.2 do Spring Security. O mecanismo da cadeia foi confirmado no código oficial da tag 7.0.2. A inspeção encontrou configuração do mecanismo do framework e decisões arquiteturais locais. Os arquivos de produção inspecionados não forneceram evidência de uma implementação GoF própria. [Arquitetura servlet do Spring Security](https://docs.spring.io/spring-security/reference/7.0/servlet/architecture.html) · [Tag 7.0.2](https://github.com/spring-projects/spring-security/tree/7.0.2)
+
+## Reverse Proxy de desenvolvimento
+
+O Traefik encaminha requisições HTTP locais por domínio e caminho ao back-end no perfil opcional. O [registro INFRA-003](../implementation/traefik.md#design-patterns-e-decisões-de-engenharia) descreve o fluxo, a diferença entre proxy e distribuição de carga e os trade-offs.

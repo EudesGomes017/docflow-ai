@@ -21,3 +21,5 @@ python3 .github/ci/check-docs.py
 docker compose -f backend/infra/compose.yaml config --quiet
 docker compose -f backend/infra/compose.yaml --profile backend config --format json \
   | python3 .github/ci/check-compose.py
+docker compose -f backend/infra/compose.yaml -f backend/infra/compose.traefik.yaml \
+  --profile proxy config --format json | python3 .github/ci/check-compose.py

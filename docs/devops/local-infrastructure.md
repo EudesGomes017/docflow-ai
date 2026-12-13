@@ -13,6 +13,8 @@ flowchart LR
 
 ## Como ler o Compose
 
+Para desenvolvimento via HTTP em loopback, o [perfil opcional com Traefik](../implementation/traefik.md) reutiliza a rede e o volume deste guia, com uma origem Web local e o back-end acessível ao proxy pelo DNS do Compose.
+
 | Bloco em [compose.yaml](../../backend/infra/compose.yaml) | Efeito e cuidado |
 | --- | --- |
 | `postgres.image` e `command` | `pgvector/pgvector:0.8.2-pg17-bookworm`. Banco em UTC, buffers de 128 MiB, `work_mem` de 4 MiB, manutenção de 64 MiB e até 25 conexões. Contêiner limitado a 512 MiB e `shm_size` de 128 MiB. |
@@ -26,6 +28,6 @@ flowchart LR
 
 [.env.example](../../backend/infra/.env.example) lista `DOCFLOW_DB_PORT` (5432), `DOCFLOW_BACKEND_PORT` (8080), `DOCFLOW_BACKEND_TAG` (0.1.0-SNAPSHOT) e os três campos de senhas. `DOCFLOW_DB_ADMIN_PASSWORD` inicializa o administrador local. `DOCFLOW_DB_MIGRATION_PASSWORD` e `DOCFLOW_DB_RUNTIME_PASSWORD` são usados pelo bootstrap e fornecidos à aplicação separadamente para Liquibase e Hikari. Mantenha o arquivo real fora do Git. As variáveis de ambiente dos contêineres podem ser inspecionadas por quem tem acesso ao daemon.
 
-A partir de `backend/`, forneça `-f infra/compose.yaml --env-file infra/.env` aos comandos Compose, conforme o [guia de operação](../../backend/README.md). Use `config --quiet` para conferir o modelo, `ps` para a saúde e `docker network inspect` para o vínculo dos serviços. Use `stop` para preservar o ambiente. `down` remove os contêineres e a rede do projeto. Remover volumes destrói dados e exige autorização explícita. A segmentação de redes adicionais, Traefik e AWS permanecem planejados.
+A partir de `backend/`, forneça `-f infra/compose.yaml --env-file infra/.env` aos comandos Compose, conforme o [guia de operação](../../backend/README.md). Use `config --quiet` para conferir o modelo, `ps` para a saúde e `docker network inspect` para o vínculo dos serviços. Use `stop` para preservar o ambiente. `down` remove os contêineres e a rede do projeto. Remover volumes destrói dados e exige autorização explícita. A segmentação de redes adicionais e a implantação AWS permanecem planejadas.
 
 [Redes no Compose](https://docs.docker.com/compose/how-tos/networking/) · [Volumes](https://docs.docker.com/engine/storage/volumes/) · [OWASP Docker Security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)

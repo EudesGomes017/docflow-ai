@@ -12,6 +12,7 @@ dist/
 *.tar
 *.pem
 *.key
+/backend/infra/traefik/certs/
 *.dump
 *.backup
 *.sql.gz

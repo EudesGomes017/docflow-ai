@@ -4,9 +4,10 @@
 
 | Área | Evidência e documentação |
 | --- | --- |
-| Fundação Java | O [build Gradle](../../backend/build.gradle.kts) fixa a toolchain Java 25, Spring Boot 4.0.2 e Spring Modulith 2.0.2. A aplicação contém o módulo operacional. As [verificações arquiteturais](../../backend/src/test/java/br/com/docflow/ArchitectureTests.java) estabelecem as regras iniciais para a arquitetura hexagonal e fronteiras modulares. |
+| Fundação Java | O [build Gradle](../../backend/build.gradle.kts) fixa a toolchain Java 25, Spring Boot 4.2.0 e Spring Modulith 2.2.0. A aplicação contém o módulo operacional. As [verificações arquiteturais](../../backend/src/test/java/br/com/docflow/ArchitectureTests.java) estabelecem as regras iniciais para a arquitetura hexagonal e fronteiras modulares. |
 | Persistência | O [Compose](../../backend/infra/compose.yaml) configura PostgreSQL e pgvector. O [Liquibase](../../backend/src/main/resources/db/changelog/db.changelog-master.yaml) estrutura o schema inicial. Os [testes Testcontainers](../../backend/src/test/java/br/com/docflow/PostgresPersistenceTests.java) cobrem a inicialização, os privilégios, RLS com tabela de teste e a saúde do banco. |
 | Contêineres | O [guia do back-end](../../backend/README.md) concentra o empacotamento Jib, operação via Compose e rede bridge. |
+| Entrada Web local | O [perfil opcional `proxy`](../implementation/traefik.md) recebe HTTP em loopback no Traefik, roteia `/api` e readiness para o Spring Boot e mantém o fluxo direto disponível pelo Compose base. |
 | Context7 | A [regra de desenvolvimento](../../AGENTS.md) define a consulta técnica e acrescenta fallback para fontes oficiais. A configuração e a credencial pertencem à instalação local do Codex. |
 | Engenharia de entrega | O [guia de CI/CD](../devops/ci-cd.md) aponta para os workflows e a política de gates. A presença dos arquivos comprova a configuração versionável. A aprovação de um workflow exige evidência de execução no GitHub. |
 
@@ -26,4 +27,4 @@ A edição do PDF de arquitetura do back-end atualizada para Gradle Kotlin DSL n
 
 ## Planejamento
 
-ZITADEL, Traefik, módulos de negócio Java, Angular, processamento documental e OCR, RAG, Web AI e entrega na AWS seguem nas especificações e no planejamento. A fundação de banco e os testes de isolamento usam uma tabela controlada. Políticas definitivas de tenant e autenticação acompanham seus módulos.
+ZITADEL, módulos de negócio Java, Angular, processamento documental e OCR, RAG, Web AI e entrega na AWS seguem nas especificações e no planejamento. A fundação de banco e os testes de isolamento usam uma tabela controlada. Políticas definitivas de tenant e autenticação acompanham seus módulos.

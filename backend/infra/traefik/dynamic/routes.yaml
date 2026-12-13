@@ -1,0 +1,32 @@
+http:
+  routers:
+    backend-api:
+      entryPoints: [web]
+      rule: "Host(`app.localhost`) && (Path(`/api`) || PathPrefix(`/api/`))"
+      middlewares: [edge-headers]
+      service: backend
+    backend-readiness:
+      entryPoints: [web]
+      rule: "Host(`app.localhost`) && Method(`GET`) && Path(`/actuator/health/readiness`)"
+      middlewares: [edge-headers]
+      service: backend
+  middlewares:
+    edge-headers:
+      headers:
+        contentTypeNosniff: true
+        customRequestHeaders:
+          Forwarded: ""
+          X-Forwarded-Prefix: ""
+          X-Forwarded-Scheme: ""
+          X-Scheme: ""
+  services:
+    backend:
+      loadBalancer:
+        serversTransport: backend-local
+        servers:
+          - url: http://backend:8080
+  serversTransports:
+    backend-local:
+      forwardingTimeouts:
+        dialTimeout: 5s
+        responseHeaderTimeout: 30s
