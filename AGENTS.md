@@ -58,7 +58,7 @@ As decisões confirmadas neste prompt devem ser respeitadas.
 ### Linguagem e frameworks
 
 - Java 25 LTS.
-- Spring Boot 4.0.2.
+- Spring Boot 4.2.0.
 - Spring MVC.
 - Spring Security.
 - Spring OAuth2 Client.

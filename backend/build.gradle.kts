@@ -2,7 +2,7 @@ plugins {
     java
     jacoco
     id("org.cyclonedx.bom") version "3.6.1"
-    id("org.springframework.boot") version "4.0.2"
+    id("org.springframework.boot") version "4.2.0"
     id("com.google.cloud.tools.jib") version "3.5.5"
 }
 
@@ -21,7 +21,7 @@ repositories {
 
 dependencies {
     implementation(platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES))
-    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.0.2"))
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -88,7 +88,7 @@ tasks.bootRun {
 
 jib {
     from {
-        image = "eclipse-temurin:25-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd"
+        image = "eclipse-temurin:25-jre-ubi10-minimal@sha256:eb54ab9fe732eadbd68a10252d959cdc5be7bf568e3cb54f89fd8d9fedcf131c"
     }
     to {
         image = "docflow-backend:${project.version}"
