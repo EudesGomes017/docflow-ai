@@ -42,7 +42,7 @@ flowchart LR
 
 Use uma versão do Docker Compose com suporte a `!reset` e valide com `config --quiet`. A versão v5.8.1 foi a usada na execução via WSL. Execute a partir de `backend`, com `infra/.env` configurado conforme o [guia de operação](../../backend/README.md). Se usar `-p` ou `COMPOSE_PROJECT_NAME` no fluxo existente, preserve o mesmo nome para reutilizar a rede e o volume. [Merge no Docker Compose](https://docs.docker.com/reference/compose-file/merge/#reset-value)
 
-Use `http://app.localhost:8081` no navegador. No curl, `--resolve` permite fixar o IP de loopback se o cliente não resolver o nome. O perfil funciona sem editar o arquivo hosts ou configurar certificados. Reserve `auth.localhost` para o ZITADEL futuro, sem rota ativa.
+Use `http://app.localhost:8081` no navegador. No curl, `--resolve` permite fixar o IP de loopback se o cliente não resolver o nome. O perfil funciona sem editar o arquivo hosts ou configurar certificados. A rota `auth.localhost` pertence ao [perfil de identidade](zitadel-local.md).
 
 **Inicialização e diagnóstico.** Verifique se a porta local `8081` está livre.
 
@@ -61,7 +61,7 @@ Para voltar ao modo direto, pare e remova apenas o contêiner Traefik com os doi
 ## Evolução planejada
 
 - Angular poderá receber as rotas Web de `app.localhost`; o back-end continuará recebendo `/api`. Defina os caminhos OAuth2, callback, login e logout com os contratos reais de aplicação e provedor. Preserve o prefixo e teste cookies seguros, CSRF, redirects e autorização.
-- ZITADEL terá o domínio reservado `auth.localhost`. Valide URL externa, issuer e hosts autorizados conforme a versão adotada. Se o proxy terminar TLS, o tráfego gRPC ao ZITADEL exige HTTP/2 sem TLS no trecho interno (h2c), com configuração e testes específicos. [ZITADEL Reverse Proxy](https://zitadel.com/docs/self-hosting/manage/reverseproxy/reverse_proxy)
+- O host `auth.localhost` é ativado pelo perfil opcional de identidade. O roteamento local, o issuer, o transporte h2c e o planejamento de HTTPS estão no [registro AUTH-001](zitadel-local.md).
 - Na AWS, Route 53 poderá resolver o domínio público, ACM provisionar certificados públicos apropriados e ALB aplicar listeners, regras de host/path e redirecionamento. Target Groups cuidam de destino, protocolo e saúde das tarefas ECS. A migração exige verificar HTTP/2/gRPC, health checks, restrição por security group e política de cabeçalhos no novo perímetro. [Listeners ALB](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html) · [Target Groups](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html)
 
 ## Evidências e limitações
