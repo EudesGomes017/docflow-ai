@@ -9,6 +9,7 @@ def require(condition, message):
 
 compose = json.load(sys.stdin)
 services = compose["services"]
+identity = "--identity" in sys.argv
 for name, service in services.items():
     require(service.get("network_mode") != "host", f"{name}: rede host proibida")
     require(not service.get("privileged"), f"{name}: modo privilegiado proibido")
@@ -27,8 +28,10 @@ if "traefik" in services:
     proxy = services["traefik"]
     bindings = [(port.get("target"), str(port.get("published"))) for port in proxy.get("ports", [])]
     require(bindings == [(8081, "8081")], "Perfil proxy deve publicar somente HTTP em 8081")
-    require({volume["target"] for volume in proxy.get("volumes", [])}
-            == {"/etc/traefik/traefik.yaml", "/etc/traefik/dynamic"},
+    proxy_mounts = {"/etc/traefik/traefik.yaml", "/etc/traefik/dynamic/routes.yaml"}
+    if identity:
+        proxy_mounts.add("/etc/traefik/dynamic/zitadel.yaml")
+    require({volume["target"] for volume in proxy.get("volumes", [])} == proxy_mounts,
             "Perfil proxy deve montar somente as configurações do Traefik")
     require("proxy" in proxy["profiles"] and "proxy" in services["backend"]["profiles"], "Perfil proxy ausente")
     require(not services["backend"].get("ports"), "Back-end publicado no perfil proxy")
@@ -41,3 +44,19 @@ if "traefik" in services:
     require(all(volume.get("read_only") for volume in proxy.get("volumes", [])), "Bind mount gravável no Traefik")
     require(all("docker.sock" not in volume.get("source", "") for volume in proxy.get("volumes", [])),
             "Socket Docker proibido no Traefik")
+
+if identity:
+    require("traefik" in services, "Perfil identity sem Traefik")
+    require("zitadel-bootstrap" in compose["volumes"], "Volume do Login V2 ausente")
+    for network in ("identity-edge", "identity-data"):
+        require(compose["networks"][network].get("internal"), f"{network}: rede deve ser interna")
+    for name in ("zitadel-provision", "zitadel-schema", "zitadel-api", "zitadel-login"):
+        service = services[name]
+        require(not service.get("ports") and service.get("mem_limit"), f"{name}: porta publicada ou sem limite")
+        if name != "zitadel-provision":
+            require(service.get("user") == "10001:10001" and "ALL" in service["cap_drop"],
+                    f"{name}: execução sem privilégios esperada")
+            require("PGPASSWORD" not in service.get("environment", {}), f"{name}: credencial PostgreSQL de bootstrap")
+    require(set(services["zitadel-api"]["networks"]) == {"identity-edge", "identity-data"},
+            "Redes da API de identidade inválidas")
+    require(set(services["zitadel-login"]["networks"]) == {"identity-edge"}, "Rede do Login V2 inválida")
