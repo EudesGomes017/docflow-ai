@@ -3,7 +3,7 @@ plugins {
     jacoco
     id("org.cyclonedx.bom") version "3.6.1"
     id("org.springframework.boot") version "4.2.1"
-    id("com.google.cloud.tools.jib") version "3.5.5"
+    id("com.google.cloud.tools.jib") version "3.5.6"
 }
 
 group = "br.com.docflow"
