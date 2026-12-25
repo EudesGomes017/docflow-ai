@@ -4,7 +4,7 @@
 
 | Área | Evidência e documentação |
 | --- | --- |
-| Fundação Java | O [build Gradle](../../backend/build.gradle.kts) fixa a toolchain Java 25, Spring Boot 4.2.0 e Spring Modulith 2.2.0. A aplicação contém o módulo operacional. As [verificações arquiteturais](../../backend/src/test/java/br/com/docflow/ArchitectureTests.java) estabelecem as regras iniciais para a arquitetura hexagonal e fronteiras modulares. |
+| Fundação Java | O [build Gradle](../../backend/build.gradle.kts) fixa a toolchain Java 25, Spring Boot 4.2.1 e Spring Modulith 2.2.0. A aplicação contém o módulo operacional. As [verificações arquiteturais](../../backend/src/test/java/br/com/docflow/ArchitectureTests.java) estabelecem as regras iniciais para a arquitetura hexagonal e fronteiras modulares. |
 | Persistência | O [Compose](../../backend/infra/compose.yaml) configura PostgreSQL e pgvector. O [Liquibase](../../backend/src/main/resources/db/changelog/db.changelog-master.yaml) estrutura o schema inicial. Os [testes Testcontainers](../../backend/src/test/java/br/com/docflow/PostgresPersistenceTests.java) cobrem a inicialização, os privilégios, RLS com tabela de teste e a saúde do banco. |
 | Contêineres | O [guia do back-end](../../backend/README.md) concentra o empacotamento Jib, operação via Compose e rede bridge. |
 | Entrada Web local | O [perfil opcional `proxy`](../implementation/traefik.md) recebe HTTP em loopback no Traefik, roteia `/api` e readiness para o Spring Boot e mantém o fluxo direto disponível pelo Compose base. |

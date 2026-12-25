@@ -95,7 +95,7 @@ Fine-tuning está fora do escopo.
 #### Linguagem e frameworks
 
 - Java 25 LTS.
-- Spring Boot 4.2.0.
+- Spring Boot 4.2.1.
 - Spring MVC.
 - Spring Security.
 - Spring OAuth2 Client.
