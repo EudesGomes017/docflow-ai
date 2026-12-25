@@ -55,4 +55,6 @@ A troca muda a distribuição Linux da imagem e preserva o Jib, a execução com
 | Trivy 0.77.0 com o digest e o filtro HIGH/CRITICAL da CI | Código 0 nos scans da base oficial, do SBOM de runtime e do TAR. Zero achados nas duas severidades. O scan do TAR verificou pacotes do Red Hat 10.3 e dependências Java. |
 | Smoke do TAR no Docker Compose | Código 0. Traefik, back-end e PostgreSQL ficaram saudáveis. A rota de readiness retornou `UP` e o usuário da imagem foi confirmado como `10001:10001`. |
 
-Os scans refletem a base de vulnerabilidades utilizada na execução local. A suíte Java e a pipeline remota ficaram fora desta validação.
+A execução hospedada do commit `63e04f2` terminou com aprovação do scan de dependências e do scan da imagem Jib. [GitHub Actions](https://github.com/EudesGomes017/docflow-ai/actions/runs/49050377803)
+
+Os scans locais refletem a base de vulnerabilidades usada na medição. Os testes Java e os gates hospedados têm evidência própria na execução vinculada acima.

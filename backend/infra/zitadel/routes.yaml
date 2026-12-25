@@ -1,0 +1,29 @@
+http:
+  routers:
+    zitadel-login:
+      entryPoints: [web]
+      rule: "Host(`auth.localhost`) && (Path(`/ui/v2/login`) || PathPrefix(`/ui/v2/login/`))"
+      priority: 100
+      middlewares: [edge-headers, zitadel-host]
+      service: zitadel-login
+    zitadel-api:
+      entryPoints: [web]
+      rule: "Host(`auth.localhost`) && !(Path(`/debug`) || PathPrefix(`/debug/`) || Path(`/metrics`))"
+      priority: 10
+      middlewares: [edge-headers, zitadel-host]
+      service: zitadel-api
+  middlewares:
+    zitadel-host:
+      headers:
+        customRequestHeaders:
+          X-Zitadel-Instance-Host: "auth.localhost:8081"
+          X-Zitadel-Public-Host: "auth.localhost:8081"
+  services:
+    zitadel-login:
+      loadBalancer:
+        servers:
+          - url: http://zitadel-login:3000
+    zitadel-api:
+      loadBalancer:
+        servers:
+          - url: h2c://zitadel-api:8080

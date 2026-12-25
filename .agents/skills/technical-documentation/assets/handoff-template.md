@@ -1,6 +1,6 @@
 # Contrato de handoff
 
-Envie apenas dados relativos à tarefa. Use listas vazias para itens ausentes e descreva lacunas materiais em `known_limitations`. Identifique a evidência de cada resultado e informe os caminhos autorizados para escrita. Transmita pelo mecanismo nativo do Codex.
+Use o mecanismo nativo do Codex. Envie só `task_id`, `objective`, `scope`, `authorized_documents`, `changed_files`, `evidence_references` e os campos adicionais pertinentes do exemplo. Em leitura, use `authorized_documents: []` e indique o destino proposto em `scope`. Inclua lacunas materiais em `known_limitations`.
 
 ```json
 {
