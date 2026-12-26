@@ -2,6 +2,8 @@
 
 ## Antes de agir
 
+- A cada pedido, verifique e informe alterações pendentes de commit e commits pendentes de push. Só faça commit, push ou merge com autorização explícita para a respectiva ação.
+- Trabalhe no diretório original do monorepo, com uma branch por funcionalidade. Não crie worktrees sem autorização. Nunca use force push ou reset destrutivo.
 - Responda dúvidas simples diretamente. Antes de editar, inspecione estrutura, estado Git e implementação existente. Preserve trabalho correto e alterações alheias. Identifique riscos e divergências e faça um plano objetivo.
 - Comece pelo diff e pelos símbolos afetados. No [índice](docs/README.md), localize apenas as seções e ADRs pertinentes. Amplie a leitura quando houver dependências, conflitos ou evidência insuficiente.
 - Consulte as arquiteturas completas dos assuntos afetados conforme o [mapa](docs/ai/documentation-agents.md#consulta-por-escopo). Respeite decisões confirmadas, justifique mudanças e registre divergências. Informe fontes necessárias ausentes ou ilegíveis. Nunca alegue consulta ou resultado sem evidência.
