@@ -1,4 +1,4 @@
-# AUTH-001 — ZITADEL local
+# AUTH-001 e AUTH-002 — ZITADEL local
 
 O perfil opcional `identity` disponibiliza ZITADEL e Login V2 v4.22.1 em `http://auth.localhost:8081`. O Spring Boot e o aplicativo continuam em `app.localhost:8081`. A integração do cliente OAuth2 e de sessões do aplicativo é uma etapa futura.
 
@@ -33,9 +33,9 @@ curl.exe --noproxy "*" --resolve auth.localhost:8081:127.0.0.1 -fsS http://auth.
 
 Abra `http://auth.localhost:8081/ui/console/` para o console. A descoberta deve informar o issuer exato `http://auth.localhost:8081`. A saúde do Login V2 está em `/ui/v2/login/healthy`. O provisionador e o bootstrap de schema terminam com código zero. Qualquer recuperação deve preservar os volumes e a master key. Uma nova configuração de senha de banco para um papel existente requer rotação explícita.
 
-## Evidências e limitações
+## Evidências e limitações da AUTH-001
 
-Os cinco serviços ficaram saudáveis. O console e a saúde do Login V2 retornaram HTTP 200, o issuer correspondeu ao esperado e o Spring Boot retornou readiness `UP`. O caminho de login sem `authRequest` retornou 400. O fluxo interativo de login em navegador está pendente. As verificações SQL confirmaram propriedade do banco, ausência de privilégios elevados e isolamento entre os bancos da aplicação e de identidade. A API e o Login V2 executaram com UID/GID `10001:10001` e portas internas. O Gitleaks passou na árvore de infraestrutura.
+Os cinco serviços ficaram saudáveis. O console e a saúde do Login V2 retornaram HTTP 200, o issuer correspondeu ao esperado e o Spring Boot retornou readiness `UP`. O caminho de login sem `authRequest` retornou 400. A AUTH-002 validou posteriormente o login interativo no console. As verificações SQL confirmaram propriedade do banco, ausência de privilégios elevados e isolamento entre os bancos da aplicação e de identidade. A API e o Login V2 executaram com UID/GID `10001:10001` e portas internas. O Gitleaks passou na árvore de infraestrutura.
 
 Uma amostra de `docker stats` após a inicialização registrou 73,45 MiB na API, 139,3 MiB no Login V2, 88,11 MiB no PostgreSQL, 255,7 MiB no back-end e 76,36 MiB no Traefik. Os valores representam um instante do ambiente local sem teste de carga.
 
@@ -46,3 +46,28 @@ O reprovisionamento e a reinicialização da API e do Login V2 preservaram o est
 O Trivy 0.77.0 retornou 9 achados HIGH na imagem da API e 25 HIGH na imagem do Login V2, com zero CRITICAL nas duas. A adoção fora do ambiente local fica bloqueada até tratar os achados do fornecedor. A validação funcional do Compose usa apenas dados sintéticos. Os resultados dessa análise de imagens são independentes da aprovação do [SEC-001](google-jib.md#sec-001--troca-da-imagem-base).
 
 Context7 retornou documentação corrente sem índice exato para 4.22.1. A configuração foi conferida com os arquivos da tag e a documentação oficial. [Compose oficial v4.22.1](https://github.com/zitadel/zitadel/blob/v4.22.1/deploy/compose/docker-compose.yml) · [Banco de dados](https://zitadel.com/docs/self-hosting/manage/database) · [Traefik](https://zitadel.com/docs/self-hosting/manage/reverseproxy/traefik) · [Modos TLS](https://zitadel.com/docs/self-hosting/manage/tls_modes)
+
+## AUTH-002 — Cliente OIDC local
+
+Em 2026-12-26, o [provisionador](../../backend/infra/zitadel/oidc.py) criou o projeto `DocFlow AI`, o cliente Web confidencial `DocFlow Backend` e o usuário sintético `docflow-dev`. O cliente usa Authorization Code com `client_secret_basic` e modo de desenvolvimento restrito ao loopback. O único callback é `http://app.localhost:8081/api/login/oauth2/code/zitadel` e o retorno após logout é `http://app.localhost:8081/`.
+
+### Operação no WSL
+
+Com o perfil `identity` saudável, execute em `backend/infra` com Python 3. O primeiro comando solicita um token administrativo temporário por entrada oculta, sem o prefixo Bearer. Nunca use o PAT do Login V2. O segundo repete somente a validação pública usando o identificador local.
+
+```bash
+python3 zitadel/oidc.py provision
+python3 zitadel/oidc.py
+```
+
+Preserve `~/.docflow-auth002/` (0700) no sistema de arquivos Linux. Os arquivos `client.json` e `user.json` (0600) contêm o segredo do cliente e a senha inicial, respectivamente. Mantenha-os fora do Git e dos logs.
+
+### Design Patterns e decisões de engenharia
+
+A consulta direta à Management API antes da criação permite reutilizar recursos sem adicionar um serviço ou abstrações GoF. O script interrompe a execução diante de nomes ambíguos, listagens incompletas ou divergências nos campos verificados. Confira a instância e os arquivos locais antes de repetir. O Context7 apontou para `main`. Os contratos [management.proto](https://github.com/zitadel/zitadel/blob/v4.22.1/proto/zitadel/management.proto) e [app.proto](https://github.com/zitadel/zitadel/blob/v4.22.1/proto/zitadel/app.proto) da versão instalada confirmam as rotas e os valores padrão Web e Basic omitidos na resposta.
+
+### Evidências e limites
+
+- O administrador acessou o console autenticado pelo Login V2 no Chrome. Após reiniciar a API e o Login V2 em `docflow-auth001-verify`, o provisionamento confirmou os mesmos IDs de cliente e usuário e nenhuma associação administrativa para o usuário sintético.
+- A descoberta confirmou o issuer e suporte a S256. O JWKS retornou chaves. A autorização com PKCE S256 e escopos `openid profile email` redirecionou ao Login V2. O callback `http://app.localhost:8081/invalid` recebeu HTTP 400 sem `Location`.
+- Solicitações sem PKCE e com `plain` também chegaram ao Login V2 (HTTP 302). Esse resultado não comprova que a troca do código seria aceita. O futuro cliente Spring Security deverá exigir S256 e validar a troca do código, os tokens, os escopos concedidos, a sessão e o logout.
