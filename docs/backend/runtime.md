@@ -26,6 +26,16 @@ O SEC-001 substituiu essa base pelo Temurin 25 JRE oficial em UBI 10 Minimal. Os
 
 O Context7 retornou a documentação corrente sem indexar a versão exata 4.2.0. A referência oficial do plugin Gradle e as releases do Boot e do Modulith fundamentam a atualização. [Spring Boot 4.2.0](https://github.com/spring-projects/spring-boot/releases/tag/v4.2.0) · [Spring Modulith 2.2.0](https://github.com/spring-projects/spring-modulith/releases/tag/2.2.0) · [Gerenciamento de dependências no Gradle](https://docs.spring.io/spring-boot/4.2/gradle-plugin/managing-dependencies.html)
 
+## Análise estática Java
+
+O [Checkstyle](../../backend/config/checkstyle/checkstyle.xml) aplica convenções de nomes, separação e espaços entre elementos. Ele aponta imports ociosos e imports com curinga. O [PMD](../../backend/config/pmd/ruleset.xml) procura capturas vazias de exceção, verificações de nulidade defeituosas, métodos privados ociosos, condicionais muito aninhadas e concatenação em loops. O SpotBugs complementa essas verificações analisando bytecode com confiança alta. O CPD coleta evidências de duplicação em Java de produção para orientar revisão.
+
+### Design Patterns e decisões de engenharia
+
+As ferramentas integram o ciclo de verificação do Gradle e compartilham a configuração entre `main` e `test`, com CPD restrito a `main`. A escolha permite reproduzir os gates com um único `check` local e no job existente, aproveitando a mesma compilação. A análise de padrões GoF é inaplicável à configuração de build. Cada ferramenta usa heap máximo de 256 MiB e o PMD usa uma thread. O limite do Gradle permanece em dois workers. As dependências das ferramentas ficam no build e o SBOM continua inventariando `runtimeClasspath`.
+
+O Context7 retornou a documentação corrente do Gradle sem confirmar correspondência com 9.9.3. As versões publicadas e a execução com o Wrapper do projeto sustentam a configuração. Consulte [escopo, comandos e evidências](../devops/ci-cd.md#quality-001--análise-estática-java).
+
 ## Organização e arquivos Java
 
 ```mermaid
