@@ -1,6 +1,6 @@
 # DocFlow AI · Back-end
 
-Fundação do monólito modular em Java 25, Spring Boot 4.2.0 e Spring Modulith 2.2.0. O build usa Gradle 9.9.3 com Kotlin DSL e valida a distribuição do Wrapper por SHA-256.
+Fundação do monólito modular em Java 25, Spring Boot 4.2.1 e Spring Modulith 2.2.0. O build usa Gradle 9.9.3 com Kotlin DSL e valida a distribuição do Wrapper por SHA-256.
 
 Os workflows, os checks de segurança e os comandos do JaCoCo e SBOM estão no [guia de CI/CD](../docs/devops/ci-cd.md).
 

@@ -2,7 +2,7 @@
 
 ## Do código ao processo
 
-O Java 25 é a toolchain declarada no [build](../../backend/build.gradle.kts). O Spring Boot 4.2.0 reúne a autoconfiguração e o servidor HTTP. O Gradle Kotlin DSL descreve plugins, dependências e tarefas. Use o Wrapper do projeto para reproduzir a distribuição Gradle 9.9.3 e a validação SHA-256 configuradas em [gradle-wrapper.properties](../../backend/gradle/wrapper/gradle-wrapper.properties). O JDK compila e testa. A imagem de execução usa JRE.
+O Java 25 é a toolchain declarada no [build](../../backend/build.gradle.kts). O Spring Boot 4.2.1 reúne a autoconfiguração e o servidor HTTP. O Gradle Kotlin DSL descreve plugins, dependências e tarefas. Use o Wrapper do projeto para reproduzir a distribuição Gradle 9.9.3 e a validação SHA-256 configuradas em [gradle-wrapper.properties](../../backend/gradle/wrapper/gradle-wrapper.properties). O JDK compila e testa. A imagem de execução usa JRE.
 
 | Bloco | Função e quando usar |
 | --- | --- |

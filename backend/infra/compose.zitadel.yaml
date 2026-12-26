@@ -1,0 +1,125 @@
+x-zitadel: &zitadel
+  image: ghcr.io/zitadel/zitadel:v4.22.1@sha256:51439038cac3dfeaf866581875ef38152538cc9068f66eed8066581f303cb228
+  profiles: [identity]
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 768m
+  environment: &database
+    ZITADEL_DATABASE_POSTGRES_DSN: postgresql://docflow_zitadel:${DOCFLOW_ZITADEL_DB_PASSWORD:?Defina DOCFLOW_ZITADEL_DB_PASSWORD}@postgres:5432/zitadel_db?sslmode=disable
+    ZITADEL_DATABASE_POSTGRES_MAXOPENCONNS: "8"
+    ZITADEL_DATABASE_POSTGRES_MAXIDLECONNS: "4"
+
+services:
+  postgres:
+    networks: [docflow-network, identity-data]
+  backend:
+    profiles: [backend, proxy, identity]
+  traefik:
+    profiles: [proxy, identity]
+    networks: [docflow-network, identity-edge]
+    volumes:
+      - ./zitadel/routes.yaml:/etc/traefik/dynamic/zitadel.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/ping"]
+      timeout: 10s
+
+  zitadel-provision:
+    profiles: [identity]
+    image: pgvector/pgvector:0.8.2-pg17-bookworm
+    entrypoint: ["/bin/bash", "/provision.sh"]
+    networks: [identity-data]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    environment:
+      PGPASSWORD: ${DOCFLOW_DB_ADMIN_PASSWORD:?Defina DOCFLOW_DB_ADMIN_PASSWORD}
+      DOCFLOW_ZITADEL_DB_PASSWORD: ${DOCFLOW_ZITADEL_DB_PASSWORD:?Defina DOCFLOW_ZITADEL_DB_PASSWORD}
+    volumes:
+      - ./zitadel/provision.sh:/provision.sh:ro
+      - zitadel-bootstrap:/bootstrap
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  zitadel-schema:
+    <<: *zitadel
+    command: ["init", "schema"]
+    networks: [identity-data]
+    depends_on:
+      zitadel-provision:
+        condition: service_completed_successfully
+
+  zitadel-api:
+    <<: *zitadel
+    command: ["start-from-setup", "--masterkeyFromEnv", "--tlsMode", "disabled"]
+    networks: [identity-data, identity-edge]
+    environment:
+      <<: *database
+      GOMEMLIMIT: 512MiB
+      ZITADEL_MASTERKEY: ${DOCFLOW_ZITADEL_MASTERKEY:?Defina DOCFLOW_ZITADEL_MASTERKEY}
+      ZITADEL_EXTERNALDOMAIN: auth.localhost
+      ZITADEL_EXTERNALPORT: "8081"
+      ZITADEL_EXTERNALSECURE: "false"
+      ZITADEL_TLS_ENABLED: "false"
+      ZITADEL_SERVICEPING_ENABLED: "false"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: ${DOCFLOW_ZITADEL_ADMIN_USERNAME:?Defina DOCFLOW_ZITADEL_ADMIN_USERNAME}
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: ${DOCFLOW_ZITADEL_ADMIN_PASSWORD:?Defina DOCFLOW_ZITADEL_ADMIN_PASSWORD}
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: "false"
+      ZITADEL_FIRSTINSTANCE_LOGINCLIENTPATPATH: /bootstrap/private/login-client.pat
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_USERNAME: login-client
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_NAME: DocFlow Login V2
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_PAT_EXPIRATIONDATE: ${DOCFLOW_ZITADEL_LOGIN_PAT_EXPIRATION:?Defina DOCFLOW_ZITADEL_LOGIN_PAT_EXPIRATION}
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: "true"
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_BASEURI: http://auth.localhost:8081/ui/v2/login/
+      ZITADEL_OIDC_DEFAULTLOGINURLV2: http://auth.localhost:8081/ui/v2/login/login?authRequest=
+      ZITADEL_OIDC_DEFAULTLOGOUTURLV2: http://auth.localhost:8081/ui/v2/login/logout?post_logout_redirect=
+    volumes:
+      - zitadel-bootstrap:/bootstrap
+    healthcheck:
+      test: ["CMD", "/app/zitadel", "ready"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+    depends_on:
+      zitadel-schema:
+        condition: service_completed_successfully
+
+  zitadel-login:
+    profiles: [identity]
+    image: ghcr.io/zitadel/zitadel-login:v4.22.1@sha256:a2a4cf615afddd950d775678c3dcde034f627ffecbfe325f8c9659972703e209
+    networks: [identity-edge]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    environment:
+      ZITADEL_API_URL: http://zitadel-api:8080
+      NEXT_PUBLIC_BASE_PATH: /ui/v2/login
+      ZITADEL_SERVICE_USER_TOKEN_FILE: /bootstrap/private/login-client.pat
+      ZITADEL_SESSION_COOKIE_SECRET: ${DOCFLOW_ZITADEL_LOGIN_COOKIE_SECRET:?Defina DOCFLOW_ZITADEL_LOGIN_COOKIE_SECRET}
+      CUSTOM_REQUEST_HEADERS: "Host:auth.localhost:8081,X-Forwarded-Proto:http"
+    volumes:
+      - zitadel-bootstrap:/bootstrap:ro
+    healthcheck:
+      test: ["CMD", "node", "/app/healthcheck.mjs", "http://127.0.0.1:3000/ui/v2/login/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      zitadel-api:
+        condition: service_healthy
+
+networks:
+  identity-edge:
+    internal: true
+  identity-data:
+    internal: true
+
+volumes:
+  zitadel-bootstrap:
