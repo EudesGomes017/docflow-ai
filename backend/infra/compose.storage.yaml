@@ -1,0 +1,58 @@
+x-storage: &storage
+  DOCFLOW_STORAGE_BUCKET: ${DOCFLOW_STORAGE_BUCKET:-docflow-private}
+  DOCFLOW_STORAGE_ACCESS_KEY: ${DOCFLOW_STORAGE_ACCESS_KEY:?Defina DOCFLOW_STORAGE_ACCESS_KEY}
+  DOCFLOW_STORAGE_SECRET_KEY: ${DOCFLOW_STORAGE_SECRET_KEY:?Defina DOCFLOW_STORAGE_SECRET_KEY}
+
+x-admin: &admin
+  MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Defina MINIO_ROOT_USER}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Defina MINIO_ROOT_PASSWORD}
+
+x-minio: &minio
+  networks: [docflow-network]
+  user: "10001:10001"
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  minio:
+    <<: *minio
+    build:
+      context: ./minio
+      target: server
+    environment:
+      <<: *admin
+      MINIO_BROWSER: "off"
+      MINIO_SITE_REGION: ${DOCFLOW_STORAGE_REGION:-us-east-1}
+    ports:
+      - "127.0.0.1:${DOCFLOW_MINIO_PORT:-9000}:9000"
+    volumes:
+      - minio-data:/data
+    mem_limit: 512m
+
+  minio-init:
+    <<: *minio
+    build:
+      context: ./minio
+      target: provision
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      <<: [*admin, *storage]
+    mem_limit: 128m
+
+  backend:
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *storage
+      SPRING_PROFILES_INCLUDE: storage
+      DOCFLOW_STORAGE_ENDPOINT: http://minio:9000
+      DOCFLOW_STORAGE_REGION: ${DOCFLOW_STORAGE_REGION:-us-east-1}
+
+volumes:
+  minio-data:

@@ -10,6 +10,7 @@ import java.util.UUID;
 import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -97,6 +98,7 @@ class PostgresPersistenceTests {
     }
 
     @Test
+    @DisplayName("A aplicação usa a conta de execução e aplica as migrations do Liquibase em ordem")
     void startsWithRuntimeRoleAndAppliesLiquibaseChangesets() {
         assertThat(runtime.queryForObject("SELECT current_user", String.class)).isEqualTo(RUNTIME);
         assertThat(runtime.queryForObject("SHOW timezone", String.class)).isEqualTo("UTC");
@@ -112,6 +114,7 @@ class PostgresPersistenceTests {
     }
 
     @Test
+    @DisplayName("A conta de execução não pode elevar privilégios nem alterar o schema")
     void runtimeCannotEscalateOrModifySchema() {
         assertThat(runtime.queryForObject("""
                 SELECT rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
@@ -130,6 +133,7 @@ class PostgresPersistenceTests {
     }
 
     @Test
+    @DisplayName("O banco isola os tenants e limpa o contexto após commit e rollback")
     void isolatesTenantsAndClearsContextOnCommitAndRollback() {
         createTestFixture();
         var backend = transactions.execute(status -> {
@@ -167,6 +171,7 @@ class PostgresPersistenceTests {
     }
 
     @Test
+    @DisplayName("A indisponibilidade do banco afeta a prontidão e preserva a verificação de vida")
     void readinessDependsOnDatabaseButLivenessDoesNot() throws Exception {
         assertHealth("readiness", 200, "UP");
         assertHealth("liveness", 200, "UP");

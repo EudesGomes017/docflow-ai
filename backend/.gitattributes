@@ -1,1 +1,2 @@
 infra/postgres/*.sh text eol=lf
+infra/minio/*.sh text eol=lf
