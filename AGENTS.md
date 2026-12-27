@@ -22,5 +22,7 @@
 
 - Não acione subagentes automaticamente. Não acione o `documentation_agent`.
 - Não gere ou atualize documentação técnica. Preserve os agentes, as skills e os documentos existentes.
+- A cada implementação ou correção, crie ou atualize os testes automatizados correspondentes, cobrindo o comportamento esperado e os erros relevantes. A execução fica a cargo do usuário.
+- Use `@DisplayName` em cada `@Test` e `@ParameterizedTest` do JUnit Jupiter para descrever em português o comportamento esperado e a condição relevante.
 - Não execute testes, builds, Docker, scans, pipelines ou outras validações automáticas. Preserve os testes e os gates de CI existentes.
 - Estes limites substituem as obrigações anteriores de documentação, delegação e validação automática, inclusive quando aparecerem nas referências e nas skills do projeto.
