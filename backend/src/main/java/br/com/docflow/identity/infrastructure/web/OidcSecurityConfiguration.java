@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -58,7 +59,7 @@ class OidcSecurityConfiguration {
 
     @Bean
     @Order(1)
-    SecurityFilterChain identitySecurity(HttpSecurity http, ClientRegistrationRepository clients) {
+    SecurityFilterChain identitySecurity(HttpSecurity http, ClientRegistrationRepository clients, Environment environment) {
         var paths = PathPatternRequestMatcher.withDefaults();
         return http.securityMatcher("/api/**")
                 .requestCache(AbstractHttpConfigurer::disable)
@@ -75,11 +76,14 @@ class OidcSecurityConfiguration {
                         .redirectionEndpoint(endpoint -> endpoint.baseUri(CALLBACK + "/*"))
                         .defaultSuccessUrl(ME, true)
                         .failureHandler((request, response, exception) -> response.setStatus(401)))
-                .logout(logout -> logout
-                        .logoutRequestMatcher(paths.matcher(HttpMethod.POST, "/api/logout"))
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
-                        .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
+                .logout(logout -> {
+                    logout.logoutRequestMatcher(paths.matcher(HttpMethod.POST, "/api/logout"))
+                            .invalidateHttpSession(true)
+                            .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204));
+                    if (!environment.matchesProfiles("persistence")) {
+                        logout.deleteCookies("JSESSIONID");
+                    }
+                })
                 .build();
     }
 }

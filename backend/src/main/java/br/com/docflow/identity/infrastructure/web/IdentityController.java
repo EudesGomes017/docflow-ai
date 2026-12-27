@@ -1,6 +1,5 @@
 package br.com.docflow.identity.infrastructure.web;
 
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Profile("oidc-local & !prod")
 class IdentityController {
     @GetMapping("/api/v1/me")
     ResponseEntity<IdentityResponse> me(@AuthenticationPrincipal OidcUser user) {

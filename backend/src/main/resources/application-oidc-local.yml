@@ -15,5 +15,8 @@ server:
 
 docflow:
   oidc:
+    issuer: http://auth.localhost:8081
+    app-origin: http://app.localhost:8081
+    backchannel: ${docflow.oidc.issuer}
     client-id: ${DOCFLOW_OIDC_CLIENT_ID}
     client-secret: ${DOCFLOW_OIDC_CLIENT_SECRET}
