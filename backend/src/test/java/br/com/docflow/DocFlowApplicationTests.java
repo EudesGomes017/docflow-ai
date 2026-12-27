@@ -6,6 +6,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -29,6 +30,7 @@ class DocFlowApplicationTests {
     private int port;
 
     @ParameterizedTest
+    @DisplayName("Os endpoints de saúde retornam o estado sem expor detalhes internos")
     @CsvSource(delimiter = '|', textBlock = """
             /actuator/health           | {"status":"UP","groups":["liveness","readiness"]}
             /actuator/health/liveness  | {"status":"UP"}
@@ -42,6 +44,7 @@ class DocFlowApplicationTests {
     }
 
     @ParameterizedTest
+    @DisplayName("As rotas protegidas retornam 403 quando o OIDC está desativado")
     @ValueSource(strings = {"/actuator", "/actuator/env", "/actuator/health/diskSpace",
             "/api/v1/me", "/login", "/logout"})
     void deniesOtherRoutes(String path) throws Exception {

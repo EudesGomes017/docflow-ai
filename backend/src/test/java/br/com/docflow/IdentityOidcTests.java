@@ -11,6 +11,7 @@ import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -65,6 +66,7 @@ class IdentityOidcTests {
     private int port;
 
     @Test
+    @DisplayName("O login usa PKCE e o logout protegido por CSRF invalida a sessão")
     void authenticatesWithPkceAndInvalidatesTheSessionOnProtectedLogout() throws Exception {
         var cookies = new CookieManager();
         var browser = HttpClient.newBuilder().cookieHandler(cookies).build();
@@ -93,6 +95,7 @@ class IdentityOidcTests {
     }
 
     @Test
+    @DisplayName("O cliente rejeita um state desconhecido antes de trocar o código de autorização")
     void rejectsUnknownStateBeforeExchangingTheCode() throws Exception {
         var browser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
         begin(browser, "");
@@ -101,6 +104,7 @@ class IdentityOidcTests {
     }
 
     @ParameterizedTest
+    @DisplayName("O cliente rejeita tokens de identidade com assinatura ou dados inválidos")
     @ValueSource(strings = {"issuer", "audience", "expiration", "nonce", "signature"})
     void rejectsInvalidIdTokens(String claim) throws Exception {
         var browser = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
