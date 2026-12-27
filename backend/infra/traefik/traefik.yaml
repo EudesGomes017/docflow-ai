@@ -9,6 +9,8 @@ entryPoints:
         idleTimeout: 90s
   health:
     address: "127.0.0.1:8082"
+  oidc-backchannel:
+    address: ":8083"
 
 ping:
   entryPoint: health

@@ -13,6 +13,7 @@ Comece pelo [inventário do repositório](project-structure.md), depois consulte
 - [DOC-001 · Empacotamento Java com Google Jib](implementation/google-jib.md)
 - [INFRA-003-FIX · Traefik e HTTP local](implementation/traefik.md)
 - [AUTH-001 · ZITADEL local](implementation/zitadel-local.md)
+- [AUTH-003 · Cliente OIDC no Spring Security](implementation/spring-oidc.md)
 - [Back-end, banco e execução local](../backend/README.md)
 - [Back-end · build, arquitetura e configuração](backend/runtime.md)
 - [Banco de dados · persistência e isolamento](database/persistence.md)

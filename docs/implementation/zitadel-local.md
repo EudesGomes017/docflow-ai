@@ -1,6 +1,6 @@
 # AUTH-001 e AUTH-002 — ZITADEL local
 
-O perfil opcional `identity` disponibiliza ZITADEL e Login V2 v4.22.1 em `http://auth.localhost:8081`. O Spring Boot e o aplicativo continuam em `app.localhost:8081`. A integração do cliente OAuth2 e de sessões do aplicativo é uma etapa futura.
+O perfil opcional `identity` disponibiliza ZITADEL e Login V2 v4.22.1 em `http://auth.localhost:8081`. O Spring Boot e o aplicativo continuam em `app.localhost:8081`. A [AUTH-003](spring-oidc.md) integra o cliente OAuth2 provisionado aqui e configura a sessão HTTP local no aplicativo.
 
 ## Design Patterns e decisões de engenharia
 
@@ -70,4 +70,4 @@ A consulta direta à Management API antes da criação permite reutilizar recurs
 
 - O administrador acessou o console autenticado pelo Login V2 no Chrome. Após reiniciar a API e o Login V2 em `docflow-auth001-verify`, o provisionamento confirmou os mesmos IDs de cliente e usuário e nenhuma associação administrativa para o usuário sintético.
 - A descoberta confirmou o issuer e suporte a S256. O JWKS retornou chaves. A autorização com PKCE S256 e escopos `openid profile email` redirecionou ao Login V2. O callback `http://app.localhost:8081/invalid` recebeu HTTP 400 sem `Location`.
-- Solicitações sem PKCE e com `plain` também chegaram ao Login V2 (HTTP 302). Esse resultado não comprova que a troca do código seria aceita. O futuro cliente Spring Security deverá exigir S256 e validar a troca do código, os tokens, os escopos concedidos, a sessão e o logout.
+- Solicitações sem PKCE e com `plain` também chegaram ao Login V2 (HTTP 302). A validação da AUTH-002 observou apenas o redirecionamento. A [AUTH-003](spring-oidc.md) exige S256 no cliente Spring e exercita em testes a troca de código, a validação do ID token, a sessão e o logout.

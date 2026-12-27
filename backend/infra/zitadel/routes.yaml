@@ -1,5 +1,10 @@
 http:
   routers:
+    zitadel-backchannel:
+      entryPoints: [oidc-backchannel]
+      rule: "(Method(`POST`) && Path(`/oauth/v2/token`)) || (Method(`GET`) && (Path(`/oauth/v2/keys`) || Path(`/oidc/v1/userinfo`)))"
+      middlewares: [edge-headers, zitadel-host]
+      service: zitadel-api
     zitadel-login:
       entryPoints: [web]
       rule: "Host(`auth.localhost`) && (Path(`/ui/v2/login`) || PathPrefix(`/ui/v2/login/`))"
