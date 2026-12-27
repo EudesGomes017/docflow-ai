@@ -23,3 +23,14 @@ docker compose -f backend/infra/compose.yaml --profile backend config --format j
   | python3 .github/ci/check-compose.py
 docker compose -f backend/infra/compose.yaml -f backend/infra/compose.traefik.yaml \
   --profile proxy config --format json | python3 .github/ci/check-compose.py
+
+bash -n backend/infra/zitadel/provision.sh
+DOCFLOW_ZITADEL_DB_PASSWORD=ci-placeholder \
+DOCFLOW_ZITADEL_MASTERKEY=ci-placeholder \
+DOCFLOW_ZITADEL_ADMIN_USERNAME=ci-placeholder \
+DOCFLOW_ZITADEL_ADMIN_PASSWORD=ci-placeholder \
+DOCFLOW_ZITADEL_LOGIN_COOKIE_SECRET=ci-placeholder \
+DOCFLOW_ZITADEL_LOGIN_PAT_EXPIRATION=2030-01-01T00:00:00Z \
+docker compose -f backend/infra/compose.yaml -f backend/infra/compose.traefik.yaml \
+  -f backend/infra/compose.zitadel.yaml --profile identity config --format json \
+  | python3 .github/ci/check-compose.py --identity

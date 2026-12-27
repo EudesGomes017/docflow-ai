@@ -8,6 +8,7 @@ dist/
 .env
 .env.*
 !.env.example
+!/backend/infra/.env.identity.example
 *.log
 *.tar
 *.pem
