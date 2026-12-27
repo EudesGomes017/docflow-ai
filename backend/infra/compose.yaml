@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: pgvector/pgvector:0.8.2-pg17-bookworm
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
     networks: [docflow-network]
     environment:
       POSTGRES_DB: app_db

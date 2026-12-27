@@ -27,7 +27,7 @@ services:
 
   zitadel-provision:
     profiles: [identity]
-    image: pgvector/pgvector:0.8.2-pg17-bookworm
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
     entrypoint: ["/bin/bash", "/provision.sh"]
     networks: [identity-data]
     read_only: true
