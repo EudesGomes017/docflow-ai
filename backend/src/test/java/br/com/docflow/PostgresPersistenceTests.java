@@ -104,7 +104,7 @@ class PostgresPersistenceTests {
         var migrator = directConnection(MIGRATOR, MIGRATION_PASSWORD);
         assertThat(migrator.queryForList("""
                 SELECT id FROM docflow_meta.databasechangelog ORDER BY orderexecuted
-                """, String.class)).containsExactly("001-application-schema", "002-vector-extension");
+                """, String.class)).containsExactly("001-application-schema", "002-vector-extension", "003-spring-session");
         assertThat(runtime.queryForObject("""
                 SELECT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace
                  WHERE e.extname = 'vector'
