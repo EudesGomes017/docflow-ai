@@ -15,6 +15,7 @@ class ArchitectureTests {
         var modules = ApplicationModules.of(DocFlowApplication.class);
 
         assertThat(modules.getModuleByName("operations")).isPresent();
+        assertThat(modules.getModuleByName("identity")).isPresent();
         modules.verify();
     }
 

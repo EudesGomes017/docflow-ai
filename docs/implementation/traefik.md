@@ -34,7 +34,7 @@ flowchart LR
 
 - `http://app.localhost:8081` responde diretamente em HTTP, sem redirecionamento. A rota `/api` e seus subcaminhos mantêm o prefixo. A fundação atual retorna `403` nessas chamadas por política do Spring Security.
 - `GET /actuator/health/readiness` é o único endpoint Actuator roteado. Caminhos administrativos e a liveness do Spring permanecem fora das rotas públicas. O `ping` do Traefik escuta no loopback do próprio contêiner em `8082`.
-- O proxy reconstrói os cabeçalhos de encaminhamento a partir da conexão recebida e descarta os valores padrão enviados por clientes sem confiança configurada. O middleware remove `Forwarded`, `X-Forwarded-Prefix`, `X-Forwarded-Scheme` e `X-Scheme`. No perfil proxy, Spring Boot 4.2.0 usa `server.request.header.forwarded.strategy=none`. Revise a política e a delimitação do salto confiável antes de consumir os cabeçalhos para redirects de autenticação.
+- O proxy reconstrói os cabeçalhos de encaminhamento a partir da conexão recebida e descarta os valores padrão enviados por clientes sem confiança configurada. O middleware remove `Forwarded`, `X-Forwarded-Prefix`, `X-Forwarded-Scheme` e `X-Scheme`. No perfil proxy, Spring Boot 4.2.1 usa `server.request.header.forwarded.strategy=none`. Revise a política e a delimitação do salto confiável antes de consumir os cabeçalhos para redirects de autenticação.
 - Traefik usa UID/GID `10002:10002`, filesystem somente leitura, zero capabilities, `no-new-privileges`, limite de 128 MiB e 64 processos. A configuração usa apenas o File Provider. Dashboard, API administrativa e Docker Socket ficam fora da superfície do serviço.
 - O access log JSON permite apenas horário, duração, rota e códigos HTTP e tem rotação de dois arquivos de 5 MB. Cabeçalhos, query, identidade e caminho ficam fora do access log. `X-Content-Type-Options: nosniff` é aplicado; CORS permissivo e HSTS de desenvolvimento ficam desativados. Há limites de 60 s de leitura, 90 s de conexão ociosa, 5 s para conectar ao destino e 30 s para os cabeçalhos de resposta. Revise-os quando houver streaming, uploads ou gRPC. [OWASP HTTP Headers](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
 
@@ -42,7 +42,7 @@ flowchart LR
 
 Use uma versão do Docker Compose com suporte a `!reset` e valide com `config --quiet`. A versão v5.8.1 foi a usada na execução via WSL. Execute a partir de `backend`, com `infra/.env` configurado conforme o [guia de operação](../../backend/README.md). Se usar `-p` ou `COMPOSE_PROJECT_NAME` no fluxo existente, preserve o mesmo nome para reutilizar a rede e o volume. [Merge no Docker Compose](https://docs.docker.com/reference/compose-file/merge/#reset-value)
 
-Use `http://app.localhost:8081` no navegador. No curl, `--resolve` permite fixar o IP de loopback se o cliente não resolver o nome. O perfil funciona sem editar o arquivo hosts ou configurar certificados. Reserve `auth.localhost` para o ZITADEL futuro, sem rota ativa.
+Use `http://app.localhost:8081` no navegador. No curl, `--resolve` permite fixar o IP de loopback se o cliente não resolver o nome. O perfil funciona sem editar o arquivo hosts ou configurar certificados. A rota `auth.localhost` pertence ao [perfil de identidade](zitadel-local.md).
 
 **Inicialização e diagnóstico.** Verifique se a porta local `8081` está livre.
 
@@ -61,7 +61,7 @@ Para voltar ao modo direto, pare e remova apenas o contêiner Traefik com os doi
 ## Evolução planejada
 
 - Angular poderá receber as rotas Web de `app.localhost`; o back-end continuará recebendo `/api`. Defina os caminhos OAuth2, callback, login e logout com os contratos reais de aplicação e provedor. Preserve o prefixo e teste cookies seguros, CSRF, redirects e autorização.
-- ZITADEL terá o domínio reservado `auth.localhost`. Valide URL externa, issuer e hosts autorizados conforme a versão adotada. Se o proxy terminar TLS, o tráfego gRPC ao ZITADEL exige HTTP/2 sem TLS no trecho interno (h2c), com configuração e testes específicos. [ZITADEL Reverse Proxy](https://zitadel.com/docs/self-hosting/manage/reverseproxy/reverse_proxy)
+- O host `auth.localhost` é ativado pelo perfil opcional de identidade. O roteamento local, o issuer, o transporte h2c e o planejamento de HTTPS estão no [registro AUTH-001](zitadel-local.md).
 - Na AWS, Route 53 poderá resolver o domínio público, ACM provisionar certificados públicos apropriados e ALB aplicar listeners, regras de host/path e redirecionamento. Target Groups cuidam de destino, protocolo e saúde das tarefas ECS. A migração exige verificar HTTP/2/gRPC, health checks, restrição por security group e política de cabeçalhos no novo perímetro. [Listeners ALB](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html) · [Target Groups](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html)
 
 ## Evidências e limitações

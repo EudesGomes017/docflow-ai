@@ -1,4 +1,20 @@
+server:
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: SESSION
+        path: /
+        http-only: true
+        same-site: lax
+
 spring:
+  session:
+    jdbc:
+      initialize-schema: never
+      table-name: app.SPRING_SESSION
+      cleanup-cron: "0 * * * * *"
   datasource:
     url: ${DOCFLOW_DB_URL}
     username: docflow_runtime
