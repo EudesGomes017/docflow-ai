@@ -6,7 +6,7 @@
 flowchart LR
     Evento["PR para main · push em main · execução manual"] --> Validate["Validate · Wrapper, Actionlint, Compose"]
     Evento --> Source["Source security · Gitleaks e Semgrep"]
-    Validate --> Build["Build, test and coverage · Java 25, Testcontainers, JaCoCo"]
+    Validate --> Build["Build, test and coverage · Java 25, testes, análise estática e JaCoCo"]
     Build --> SBOM["Boot JAR · CycloneDX · Trivy SCA"]
     SBOM --> Image["Container image / Jib and image scan"]
     Source --> Image
@@ -18,7 +18,7 @@ flowchart LR
 - **Build, test and coverage** usa Temurin 25, o cache oficial do Gradle e uma execução dos testes. O Testcontainers sobe o PostgreSQL com pgvector. Os testes arquiteturais verificam os módulos existentes. Regras sobre pacotes de domínio ainda ausentes não demonstram isolamento em código inexistente. O job gera o JAR, os relatórios JaCoCo e o SBOM CycloneDX de `runtimeClasspath`, que inclui dependências diretas e transitivas e licenças disponíveis.
 - **Container image / Jib and image scan** executa o workflow reutilizável após todos os checks anteriores, no mesmo commit. O Jib gera a tag `sha-<commit>` e o Trivy abre o TAR localmente. O TAR e a imagem não são enviados a um registry nem guardados como artefatos do GitHub.
 
-Os workflows rodam em Ubuntu 24.04 padrão, sem filtros de caminho, com cancelamento de runs obsoletos da mesma ref e `contents: read`. Actions externas são fixadas por SHA e os scanners por digest. Os relatórios de teste, cobertura e SBOM ficam disponíveis por três dias. Procure a execução em **Actions**, abra o job com falha e revise o log e os artefatos. O GitHub não recebe relatórios brutos de segredos nem depende de SARIF.
+Os workflows rodam em Ubuntu 24.04 padrão, sem filtros de caminho, com cancelamento de runs obsoletos da mesma ref e `contents: read`. Actions externas são fixadas por SHA e os scanners por digest. O artefato `backend-reports` reúne os relatórios gerados de teste, cobertura, SBOM e análise estática, inclusive quando a etapa de build falha. A retenção é de três dias. Procure a execução em **Actions**, abra o job com falha e revise o log e os artefatos. O GitHub não recebe relatórios brutos de segredos nem depende de SARIF.
 
 ## Política dos checks
 
@@ -29,7 +29,7 @@ Os workflows rodam em Ubuntu 24.04 padrão, sem filtros de caminho, com cancelam
 | [Back-end CI](../../.github/workflows/backend-ci.yml) | PR para `main`, push em `main` e `workflow_dispatch`. Cancela execução obsoleta da mesma ref. Os jobs usam token somente leitura e checkout sem persistir credenciais. |
 | `validate` · 8 min | Checkout, validação do Wrapper, download com SHA-256 do Actionlint, lint, Docker/Compose version e `bash .github/ci/validate.sh`. O script verifica arquivos, Wrapper, sintaxe shell, documentação, Compose renderizado e política Python de exposição e rede. Uma falha encerra a etapa e impede o build. |
 | `source_security` · 12 min | Checkout com histórico, Gitleaks com saída redatada e Semgrep com regras locais e rede desabilitada para o contêiner do scanner. Falha de scanner ou achado bloqueante impede a imagem. |
-| `build` · 20 min | Aguarda `validate`. Configura Temurin 25 e cache Gradle somente leitura fora da ref `main`. Executa `./gradlew --no-daemon check bootJar cyclonedxDirectBom` e Trivy sobre o SBOM. Falha em testes, cobertura ou SCA fecha o gate. O upload de relatórios roda se o job não for cancelado. |
+| `build` · 20 min | Aguarda `validate`. Configura Temurin 25 e cache Gradle somente leitura fora da ref `main`. Executa `./gradlew --no-daemon --continue check bootJar cyclonedxDirectBom` em uma única etapa Gradle e roda o Trivy sobre o SBOM após sucesso. A opção `--continue` coleta relatórios de tarefas independentes e mantém o código de saída de falha. Erros em testes, cobertura, gates da análise estática ou SCA fecham o gate. O upload dos relatórios gerados roda se o job não for cancelado. |
 | `container` → [Container CI](../../.github/workflows/container-ci.yml) | Aguarda `validate`, `source_security` e `build`. O workflow reutilizável tem apenas `workflow_call`, também com `contents: read`. |
 | `image` · 20 min | Checkout, Temurin, cache Gradle, `jibBuildTar` com tag `sha-<commit>` e Trivy sobre o TAR, com timeout de 12 min no scanner. Falha de empacotamento, scanner ou HIGH/CRITICAL bloqueia o job. |
 
@@ -39,12 +39,28 @@ Compilação, testes, cobertura, análise de segredos, SAST, validação de infr
 
 Leia os relatórios JaCoCo HTML e XML em `backend/build/reports/jacoco/test`. O piso de 81% de linhas deriva da medição inicial de 9 de 11 linhas (81,82%). O bytecode atual não tem branches contabilizáveis pelo JaCoCo. Avalie um piso de branches quando esse indicador tiver uma base mensurável. A meta futura é de 80% nas regras de negócio relevantes, com prioridade para autorização e isolamento. Para falhas de Gitleaks, siga a política de rotação em [SECURITY.md](../../SECURITY.md). Para Semgrep, use o ID, arquivo e linha do log. Para Trivy, identifique a versão corrigida do componente e reexecute os checks após uma atualização autorizada.
 
+### QUALITY-001 · Análise estática Java
+
+| Ferramenta | Escopo e critério | Relatórios sob `backend/build/reports/` |
+| --- | --- | --- |
+| Checkstyle 14.5.0 | Bloqueia por violações de imports, nomenclatura e espaçamento em `main` e `test`. | `checkstyle/`, HTML e XML |
+| PMD 7.30.0 | Bloqueia por regras selecionadas de erros, boas práticas, design e desempenho em `main` e `test`. | `pmd/`, HTML e XML |
+| SpotBugs 4.10.5 · plugin Gradle 6.5.15 | Bloqueia por achados de alta confiança no bytecode de `main` e `test`. | `spotbugs/`, HTML e XML |
+| CPD 7.30.0 | Reporta duplicações a partir de 100 tokens em `main`. Duplicações são informativas e erros da ferramenta encerram o build com falha. | `cpd/main.xml` |
+
+O ciclo `check` mantém a cobertura JaCoCo, ArchUnit, JUnit e Testcontainers e inclui as sete tarefas de análise. Gitleaks, Semgrep, CycloneDX, Trivy e Jib seguem nos gates existentes. Consulte [regras e decisões de engenharia](../backend/runtime.md#análise-estática-java).
+
+Em Windows com Java 25, as sete tarefas passaram no código original. Uma fixture temporária acionou `AvoidStarImport`, `EmptyCatchBlock` e `NP_ALWAYS_NULL`, com falha nas três tarefas obrigatórias. O CPD registrou uma duplicação de 113 tokens e completou sua tarefa. A fixture foi removida. O Actionlint 1.7.12 verificado por checksum e `git diff --check` passaram.
+
+O `check` completo passou em Linux com Java 25 e Docker, incluindo Testcontainers, ArchUnit, JaCoCo e as sete tarefas de análise. O PMD usou o `jrt-fs.jar` do Java 25 em execução e emitiu um aviso sobre a resolução automática desse caminho. A validação do workflow foi local.
+
 ## Executar localmente
 
 No PowerShell, dentro de `backend`, com Docker Desktop Linux ativo:
 
 ```powershell
 .\gradlew.bat clean check
+.\gradlew.bat --continue checkstyleMain checkstyleTest pmdMain pmdTest spotbugsMain spotbugsTest cpdMain
 .\gradlew.bat bootJar
 .\gradlew.bat jacocoTestReport cyclonedxDirectBom
 .\gradlew.bat jibBuildTar
@@ -83,6 +99,7 @@ Quando houver Angular CLI, TypeScript, Angular Material e SCSS, adicionar pipeli
 ## Referências técnicas
 
 - [Gradle Wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html) e [JaCoCo no Gradle](https://docs.gradle.org/current/userguide/jacoco_plugin.html)
+- [Checkstyle](https://checkstyle.sourceforge.io/) · [PMD e CPD](https://docs.pmd-code.org/pmd-doc-7.30.0/pmd_userdocs_cpd.html) · [SpotBugs Gradle](https://github.com/spotbugs/spotbugs-gradle-plugin/releases/tag/6.5.15)
 - [Jib Gradle](https://github.com/GoogleContainerTools/jib/tree/v3.5.5-gradle/jib-gradle-plugin) e [CycloneDX Gradle](https://github.com/CycloneDX/cyclonedx-gradle-plugin)
 - [Gitleaks](https://github.com/gitleaks/gitleaks), [Semgrep](https://semgrep.dev/docs/) e [Trivy](https://trivy.dev/)
 - [Segurança do GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) e [configuração do Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)
